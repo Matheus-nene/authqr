@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "authqr"
+version = "0.1.0"
+description = "Gera códigos TOTP a partir de QR codes otpauth em imagens locais."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "Pillow>=10.0",
+    "zxing-cpp>=2.2",
+]
+
+[project.scripts]
+authqr = "authqr.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
