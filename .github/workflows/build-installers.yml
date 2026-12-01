@@ -28,6 +28,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Generate macOS app icon
+        if: startsWith(matrix.os, 'macos-')
+        run: QT_QPA_PLATFORM=offscreen python packaging/macos/create_icon.py
       - name: Install app and packager
         run: python -m pip install ".[build]"
       - name: Package application
