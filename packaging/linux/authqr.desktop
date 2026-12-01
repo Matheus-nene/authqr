@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AuthQR
+Comment=Leia QR codes de autenticação e gere códigos TOTP
+Exec=AuthQR
+Icon=authqr
+Categories=Utility;Security;
+Terminal=false

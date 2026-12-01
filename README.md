@@ -1,42 +1,41 @@
-# authqr
+# AuthQR
 
-CLI local para Linux e macOS. Lê um QR code de configuração TOTP salvo como imagem e mostra o código de seis ou oito dígitos, com os segundos restantes.
+Aplicativo gráfico para macOS e Linux que seleciona uma região da tela, lê um QR code de autenticação TOTP e mostra o código temporário. A imagem e o segredo são processados em memória no próprio computador; nada é salvo ou enviado pela rede.
 
-O programa aceita QR codes `otpauth://totp/` com segredo Base32 e os algoritmos SHA1, SHA256 ou SHA512. A imagem e o segredo são processados localmente; o segredo não é impresso nem enviado pela rede. Trate a imagem do QR code como uma senha: quem tiver acesso a ela pode gerar códigos de autenticação.
+## Baixar e instalar
 
-QR codes de exportação/migração do Google Authenticator (`otpauth-migration://`) e HOTP não são aceitos nesta versão.
+Os instaladores são publicados na seção **Releases** deste repositório:
 
-## Requisitos
+- **macOS Apple Silicon:** `AuthQR-macOS-arm64.dmg`
+- **macOS Intel:** `AuthQR-macOS-x86_64.dmg`
+- **Linux x86_64:** `AuthQR-Linux-x86_64.AppImage`
 
-- Python 3.10 ou mais recente
-- Uma imagem PNG ou JPEG com o QR code visível
+No Mac, abra o `.dmg` e arraste **AuthQR** para **Applications**. A primeira abertura pode exigir clicar com o botão direito no aplicativo e escolher **Abrir**, pois os instaladores ainda não são assinados e notarizados pela Apple.
 
-## Instalação
+No Linux, abra as propriedades do `.AppImage`, habilite **Permitir execução como programa** e dê dois cliques no arquivo. A imagem é construída em Ubuntu 22.04 para Linux x86_64; distribuições muito antigas podem não ter as bibliotecas base necessárias.
 
-Na pasta deste projeto:
+Cada push para `main` também cria artefatos de instalação temporários na aba **Actions**. Eles ficam disponíveis por 30 dias. Uma publicação marcada com uma tag `v*` anexa os três instaladores à Release correspondente.
 
-```sh
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install .
-```
+## Usar
 
-## Uso
+1. Abra o AuthQR.
+2. Deixe o QR code visível na tela e clique em **Selecionar área da tela**.
+3. Arraste sobre o QR code, incluindo a margem branca ao redor. Pressione **Esc** para cancelar.
+4. O código TOTP e o tempo restante aparecem na janela. Use **Copiar código** para copiá-lo.
 
-```sh
-authqr ~/Pictures/qr-2fa.png
-```
+Também é possível usar **Abrir imagem…** se a captura da tela estiver indisponível.
 
-O código vai para a saída padrão; o tempo restante aparece no erro padrão. Também pode executar sem instalar o comando:
+## Permissões de captura
 
-```sh
-python -m authqr ~/Pictures/qr-2fa.png
-```
+- **macOS:** autorize **Gravação de Tela** em **Ajustes do Sistema → Privacidade e Segurança** e reabra o AuthQR. O sistema pode solicitar a autorização no primeiro uso.
+- **Linux:** a seleção direta funciona quando o ambiente gráfico permite que o aplicativo capture a tela. Algumas sessões Wayland restringem a captura por segurança; nesse caso, use **Abrir imagem…** ou uma sessão X11.
 
-Se a imagem tiver mais de um QR code, recorte-a para deixar apenas o código que deseja ler:
+## QR codes aceitos
 
-```sh
-authqr qr-recortado.png
-```
+O AuthQR lê QR codes `otpauth://totp/` com segredo Base32 e os algoritmos SHA1, SHA256 ou SHA512. QR codes de migração/exportação do Google Authenticator (`otpauth-migration://`) e códigos HOTP ainda não são aceitos.
 
-Se a leitura falhar, recorte a imagem para deixar o QR code maior e nítido, incluindo a margem branca em volta.
+Trate o QR code de configuração como uma senha: quem tiver acesso a ele poderá gerar códigos de autenticação para a conta.
+
+## Desenvolvimento
+
+O empacotamento é feito pelo GitHub Actions nos arquivos `.github/workflows/build-installers.yml`. Para executar a interface a partir do código-fonte, instale Python 3.10 ou mais recente e as dependências do projeto.
