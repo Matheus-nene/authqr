@@ -69,7 +69,7 @@ class ScreenSelector(QWidget):
             crop = self.screenshot.copy(self._source_rect(rect))
             crop.setDevicePixelRatio(1.0)
             painter.drawImage(rect, crop)
-            painter.setPen(QPen(#b63322, 2))
+            painter.setPen(QPen(QColor("#b63322"), 2))
             painter.drawRect(rect)
             painter.fillRect(QRect(rect.left(), rect.bottom() + 7, 210, 27), QColor(86, 21, 15, 230))
             painter.setPen(QColor("white"))
