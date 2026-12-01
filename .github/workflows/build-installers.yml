@@ -36,6 +36,7 @@ jobs:
           if [[ "$RUNNER_OS" == "macOS" ]]; then
             pyinstaller --noconfirm --clean --onedir --windowed \
               --name AuthQR --paths src --collect-all zxingcpp \
+              --icon packaging/macos/AuthQR.icns \
               --osx-bundle-identifier com.matheusnene.authqr src/authqr/app.py
           else
             pyinstaller --noconfirm --clean --onedir --windowed \

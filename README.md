@@ -2,7 +2,7 @@
 
 Aplicativo gráfico para macOS e Linux que seleciona uma região da tela, lê um QR code de autenticação TOTP e mostra o código temporário. A imagem e o segredo são processados em memória no próprio computador; nada é salvo ou enviado pela rede.
 
-## Baixar e instalar
+## Visual e instaladores\n\nA interface usa a identidade visual do AuthQR em vinho, vermelho e tons claros. A versão mais recente inclui ícones personalizados para macOS e Linux.\n\n## Baixar e instalar
 
 Os instaladores são publicados na seção **Releases** deste repositório:
 

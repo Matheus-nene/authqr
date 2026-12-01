@@ -7,7 +7,7 @@ from pathlib import Path
 
 from PIL import Image
 from PySide6.QtCore import QByteArray, QBuffer, QIODevice, QPointF, QRect, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QFont, QImage, QKeyEvent, QMouseEvent, QPainter, QPen, QPixmap
+from PySide6.QtGui import QColor, QFont, QIcon, QImage, QKeyEvent, QMouseEvent, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
     QFileDialog,
@@ -69,9 +69,9 @@ class ScreenSelector(QWidget):
             crop = self.screenshot.copy(self._source_rect(rect))
             crop.setDevicePixelRatio(1.0)
             painter.drawImage(rect, crop)
-            painter.setPen(QPen(QColor("#66e2b5"), 2))
+            painter.setPen(QPen(#b63322, 2))
             painter.drawRect(rect)
-            painter.fillRect(QRect(rect.left(), rect.bottom() + 7, 210, 27), QColor(15, 20, 25, 215))
+            painter.fillRect(QRect(rect.left(), rect.bottom() + 7, 210, 27), QColor(86, 21, 15, 230))
             painter.setPen(QColor("white"))
             painter.drawText(rect.left() + 9, rect.bottom() + 26, f"{rect.width()} × {rect.height()} px")
         painter.setPen(QColor("white"))
@@ -114,6 +114,40 @@ class ScreenSelector(QWidget):
         super().keyPressEvent(event)
 
 
+
+def _create_app_icon() -> QIcon:
+    """Draw the AuthQR mark at a resolution suitable for window and dock icons."""
+    size = 128
+    pixmap = QPixmap(size, size)
+    pixmap.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(pixmap)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(QColor("#671a12"))
+    painter.drawRoundedRect(2, 2, 124, 124, 28, 28)
+
+    def finder(x: int, y: int, box: int = 30) -> None:
+        painter.setBrush(QColor("#ffffff"))
+        painter.drawRoundedRect(x, y, box, box, 5, 5)
+        painter.setBrush(QColor("#671a12"))
+        painter.drawRoundedRect(x + 6, y + 6, box - 12, box - 12, 3, 3)
+        painter.setBrush(QColor("#ffffff"))
+        painter.drawRoundedRect(x + 11, y + 11, box - 22, box - 22, 2, 2)
+
+    finder(20, 20)
+    finder(78, 20)
+    finder(20, 78)
+    painter.setBrush(QColor("#b63322"))
+    painter.drawRoundedRect(78, 78, 12, 12, 2, 2)
+    painter.drawRoundedRect(96, 78, 12, 12, 2, 2)
+    painter.drawRoundedRect(78, 96, 12, 12, 2, 2)
+    painter.drawRoundedRect(96, 96, 12, 12, 2, 2)
+    painter.setBrush(QColor("#ffffff"))
+    painter.drawRoundedRect(96, 96, 6, 6, 1, 1)
+    painter.end()
+    return QIcon(pixmap)
+
+
 class AuthQRWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
@@ -124,8 +158,9 @@ class AuthQRWindow(QMainWindow):
         self.copy_feedback_until = 0.0
         self.selectors: list[ScreenSelector] = []
         self.setWindowTitle("AuthQR")
-        self.setMinimumSize(430, 390)
-        self.resize(470, 420)
+        self.setWindowIcon(_create_app_icon())
+        self.setMinimumSize(410, 475)
+        self.resize(470, 510)
         self._build_ui()
 
         self.timer = QTimer(self)
@@ -134,54 +169,81 @@ class AuthQRWindow(QMainWindow):
 
     def _build_ui(self) -> None:
         self.setStyleSheet("""
-            QMainWindow { background: #f5f7fa; }
-            QLabel#title { color: #17212b; font-size: 24px; font-weight: 700; }
-            QLabel#subtitle { color: #5b6875; font-size: 13px; }
-            QFrame#card { background: white; border: 1px solid #e1e7ed; border-radius: 16px; }
-            QLabel#code { color: #132536; font-size: 42px; font-weight: 700; letter-spacing: 5px; }
-            QLabel#status { color: #5b6875; font-size: 13px; }
-            QPushButton { background: #126b54; color: white; border: 0; border-radius: 9px;
-                          padding: 12px 16px; font-size: 14px; font-weight: 600; }
-            QPushButton:hover { background: #0e5845; }
-            QPushButton#secondary { background: transparent; color: #126b54; padding: 8px; }
-            QPushButton#secondary:hover { background: #e9f4f0; }
-            QProgressBar { border: 0; border-radius: 4px; background: #edf1f4; height: 7px; }
-            QProgressBar::chunk { border-radius: 4px; background: #66c9a8; }
+            QMainWindow, QWidget#surface { background: #f5f4f3; }
+            QLabel#title { color: #11100f; font-size: 25px; font-weight: 750; }
+            QLabel#subtitle { color: #6e6865; font-size: 13px; }
+            QLabel#eyebrow { color: #8a3025; font-size: 10px; font-weight: 700;
+                             letter-spacing: 1px; }
+            QFrame#card { background: #ffffff; border: 1px solid #e5dfdc;
+                          border-radius: 18px; }
+            QLabel#code { color: #201816; font-size: 40px; font-weight: 700;
+                          letter-spacing: 5px; }
+            QLabel#status { color: #77716e; font-size: 12px; }
+            QPushButton#primary { background: #671a12; color: #ffffff; border: 0;
+                                  border-radius: 10px; padding: 13px 16px;
+                                  font-size: 14px; font-weight: 650; }
+            QPushButton#primary:hover { background: #81251a; }
+            QPushButton#primary:pressed { background: #4e120d; }
+            QPushButton#primary:disabled { background: #c9c1be; color: #f7f5f4; }
+            QPushButton#secondary { background: transparent; color: #671a12;
+                                    border: 1px solid #d8cfcb; border-radius: 10px;
+                                    padding: 10px 16px; font-size: 13px; font-weight: 600; }
+            QPushButton#secondary:hover { background: #f0e9e6; border-color: #b9a8a2; }
+            QProgressBar { border: 0; border-radius: 4px; background: #e2dfde; height: 8px; }
+            QProgressBar::chunk { border-radius: 4px; background: #671a12; }
         """)
         container = QWidget()
+        container.setObjectName("surface")
         layout = QVBoxLayout(container)
-        layout.setContentsMargins(28, 24, 28, 20)
-        layout.setSpacing(12)
+        layout.setContentsMargins(28, 24, 28, 22)
+        layout.setSpacing(14)
 
+        header = QHBoxLayout()
+        header.setSpacing(14)
+        mark = QLabel()
+        mark.setPixmap(self.windowIcon().pixmap(50, 50))
+        mark.setFixedSize(50, 50)
+        brand_text = QVBoxLayout()
+        brand_text.setSpacing(2)
         title = QLabel("AuthQR")
         title.setObjectName("title")
-        subtitle = QLabel("Leia um QR code de autenticação direto da tela.")
+        subtitle = QLabel("Seu código de acesso, com privacidade.")
         subtitle.setObjectName("subtitle")
-        subtitle.setWordWrap(True)
-        layout.addWidget(title)
-        layout.addWidget(subtitle)
-        layout.addSpacing(6)
+        brand_text.addWidget(title)
+        brand_text.addWidget(subtitle)
+        header.addWidget(mark, alignment=Qt.AlignmentFlag.AlignVCenter)
+        header.addLayout(brand_text, 1)
+        layout.addLayout(header)
+        layout.addSpacing(4)
 
-        self.select_button = QPushButton("Selecionar área da tela")
+        self.select_button = QPushButton("Selecionar QR code na tela")
+        self.select_button.setObjectName("primary")
+        self.select_button.setMinimumHeight(48)
         self.select_button.clicked.connect(self._start_screen_selection)
         layout.addWidget(self.select_button)
 
         image_button = QPushButton("Abrir imagem…")
         image_button.setObjectName("secondary")
         image_button.clicked.connect(self._open_image)
-        layout.addWidget(image_button, alignment=Qt.AlignmentFlag.AlignHCenter)
+        layout.addWidget(image_button)
 
         card = QFrame()
         card.setObjectName("card")
         card_layout = QVBoxLayout(card)
-        card_layout.setContentsMargins(18, 18, 18, 16)
-        card_layout.setSpacing(10)
+        card_layout.setContentsMargins(20, 18, 20, 18)
+        card_layout.setSpacing(12)
+        eyebrow = QLabel("CÓDIGO DE AUTENTICAÇÃO")
+        eyebrow.setObjectName("eyebrow")
+        eyebrow.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        card_layout.addWidget(eyebrow)
+
         self.code_label = QLabel("— — — — — —")
         self.code_label.setObjectName("code")
         self.code_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.code_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         card_layout.addWidget(self.code_label)
-        self.status_label = QLabel("Selecione o QR code para começar.")
+
+        self.status_label = QLabel("Selecione um QR code para começar.")
         self.status_label.setObjectName("status")
         self.status_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         card_layout.addWidget(self.status_label)
@@ -193,10 +255,13 @@ class AuthQRWindow(QMainWindow):
         layout.addWidget(card)
 
         self.copy_button = QPushButton("Copiar código")
+        self.copy_button.setObjectName("primary")
+        self.copy_button.setMinimumHeight(46)
         self.copy_button.setEnabled(False)
         self.copy_button.clicked.connect(self._copy_code)
         layout.addWidget(self.copy_button)
-        privacy = QLabel("O QR code e o segredo são processados somente neste computador.")
+
+        privacy = QLabel("O QR code e o segredo permanecem neste computador.")
         privacy.setObjectName("subtitle")
         privacy.setAlignment(Qt.AlignmentFlag.AlignCenter)
         privacy.setWordWrap(True)
