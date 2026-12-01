@@ -10,11 +10,11 @@ Os instaladores são publicados na seção **Releases** deste repositório:
 - **macOS Intel:** `AuthQR-macOS-x86_64.dmg`
 - **Linux x86_64:** `AuthQR-Linux-x86_64.AppImage`
 
-No Mac, abra o `.dmg` e arraste **AuthQR** para **Applications**. A primeira abertura pode exigir clicar com o botão direito no aplicativo e escolher **Abrir**, pois os instaladores ainda não são assinados e notarizados pela Apple.
+No Mac, abra o `.dmg` e arraste **AuthQR** para **Applications**. O app é assinado ad hoc no empacotamento para preservar a integridade do bundle, mas não é notarizado pela Apple. Como não há certificado Apple Developer ID configurado, o Gatekeeper ainda pode pedir que você autorize a abertura em **Ajustes do Sistema → Privacidade e Segurança**.
 
 No Linux, abra as propriedades do `.AppImage`, habilite **Permitir execução como programa** e dê dois cliques no arquivo. A imagem é construída em Ubuntu 22.04 para Linux x86_64; distribuições muito antigas podem não ter as bibliotecas base necessárias.
 
-Cada push para `main` também cria artefatos de instalação temporários na aba **Actions**. Eles ficam disponíveis por 30 dias. Uma publicação marcada com uma tag `v*` anexa os três instaladores à Release correspondente.
+Cada push para `main` também cria artefatos de instalação temporários na aba **Actions**. Eles ficam disponíveis por 30 dias. Uma publicação marcada com uma tag `v*` anexa os três instaladores à Release correspondente. A partir da correção de assinatura, use a release mais recente para baixar o instalador do macOS.
 
 ## Usar
 
