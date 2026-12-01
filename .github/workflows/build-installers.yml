@@ -47,6 +47,9 @@ jobs:
           plutil -insert NSScreenCaptureUsageDescription -string \
             "AuthQR captures the selected screen area to read its QR code locally." \
             dist/AuthQR.app/Contents/Info.plist
+          # Info.plist is sealed by the app signature, so re-sign the finished bundle.
+          codesign --force --deep --sign - --timestamp=none dist/AuthQR.app
+          codesign --verify --deep --strict --verbose=2 dist/AuthQR.app
           mkdir -p dmg-root
           cp -R dist/AuthQR.app dmg-root/AuthQR.app
           ln -s /Applications dmg-root/Applications
